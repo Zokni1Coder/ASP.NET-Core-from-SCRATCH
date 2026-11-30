@@ -21,8 +21,12 @@ var builder = WebApplication.CreateBuilder(args);
 //builder.Logging.AddDebug();
 //builder.Logging.AddEventLog();
 
-
-
+//Hozzá kell adni a logging service-t.
+builder.Services.AddHttpLogging(option =>
+{
+    //itt állítod be hogy milyen adatokat logoljon. Body sehol nem ajánlott. 
+    option.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestPropertiesAndHeaders | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponsePropertiesAndHeaders;
+});
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
@@ -56,5 +60,9 @@ app.Logger.LogCritical("LogCritical");
 app.UseRotativa();
 app.UseStaticFiles();
 app.MapControllers();
+
+//Be kell tenni a hívási láncba (pipelineba) és ezzel fogjuk aktiválni
+//a service funkcióját.
+app.UseHttpLogging();
 
 app.Run();
