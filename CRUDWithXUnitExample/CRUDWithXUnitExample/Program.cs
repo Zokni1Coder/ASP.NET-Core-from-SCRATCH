@@ -5,8 +5,16 @@ using RepositoryContracts;
 using Rotativa.AspNetCore;
 using ServiceContract;
 using Services;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+//Hozzáadjuk a builderhez a Serilog-ot, hogy a Serilog-ot használjuk a logoláshoz.
+builder.Host.UseSerilog((HostBuilderContext context, IServiceProvider services, LoggerConfiguration loggerconfiguration) =>
+{
+    loggerconfiguration.ReadFrom.Configuration(context.Configuration) //A Serilog konfigurációját a appsettings.json-ból olvassa be.
+    .ReadFrom.Services(services);//A Serilog konfigurációját a DI konténerből is olvassa be, így a Serilog képes lesz logolni a DI konténerben lévő szolgáltatásokat is.
+});
 
 /*Ha nem szeretnénk az összes Logging Providert
   használni, akkor eképpen tudjuk kikapcsolni
@@ -22,11 +30,12 @@ var builder = WebApplication.CreateBuilder(args);
 //builder.Logging.AddEventLog();
 
 //Hozzá kell adni a logging service-t.
-builder.Services.AddHttpLogging(option =>
-{
-    //itt állítod be hogy milyen adatokat logoljon. Body sehol nem ajánlott. 
-    option.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestPropertiesAndHeaders | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponsePropertiesAndHeaders;
-});
+//builder.Services.AddHttpLogging(option =>
+//{
+//    //itt állítod be hogy milyen adatokat logoljon. Body sehol nem ajánlott. 
+//    option.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestPropertiesAndHeaders | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponsePropertiesAndHeaders;
+//});
+
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
@@ -63,6 +72,6 @@ app.MapControllers();
 
 //Be kell tenni a hívási láncba (pipelineba) és ezzel fogjuk aktiválni
 //a service funkcióját.
-app.UseHttpLogging();
+//app.UseHttpLogging();
 
 app.Run();
