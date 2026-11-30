@@ -8,6 +8,21 @@ using Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+/*Ha nem szeretnénk az összes Logging Providert
+  használni, akkor eképpen tudjuk kikapcsolni
+  őket.   
+*/
+//Először kitöröljük mindet
+//builder.Host.ConfigureLogging(logging => {
+//    logging.ClearProviders();
+//});
+//Majd hozzáadjuk az általunk választottat.
+//builder.Logging.AddConsole();
+//builder.Logging.AddDebug();
+//builder.Logging.AddEventLog();
+
+
+
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
@@ -28,6 +43,13 @@ builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
 //Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=PersonsDatabase;Integrated Security=True;Connect Timeout=30;Encrypt=False;Trust Server Certificate=False;Application Intent=ReadWrite;Multi Subnet Failover=False
 var app = builder.Build();
+
+app.Logger.LogDebug("LogDebug");
+app.Logger.LogInformation("LogInformation");
+app.Logger.LogWarning("LogWarning");
+app.Logger.LogError("LogError");
+app.Logger.LogCritical("LogCritical");
+
 //Ha a Use.Rotativa()-t használom valamiért néha rövid időn belül leállítja a programot miután megkaptam új tabban a pdf fájlt. Hogy ezt elkerüld, használd a felette lévő kikommentelt részt.
 
 //Rotativa.AspNetCore.RotativaConfiguration.Setup("wwwroot", wkhtmltopdfRelativePath: "Rotativa");

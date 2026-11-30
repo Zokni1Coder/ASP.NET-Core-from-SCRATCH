@@ -16,16 +16,24 @@ namespace CRUDWithXUnitExample.Controllers
     {
         private readonly ICountryService _countryService;
         private readonly IPersonService _personService;
-        public PersonsController(ICountryService countryService, IPersonService personService)
+        private readonly ILogger<PersonsController> _logger;
+
+        //Add hozzá az ILogger-t a konstruktorhoz, és állítsd be a _logger mezőt.
+        public PersonsController(ICountryService countryService, IPersonService personService, ILogger<PersonsController> _logger)
         {
             this._countryService = countryService;
             this._personService = personService;
+            this._logger = _logger;
         }
         //[Route("index")] //url: "persons/index"
         [HttpGet("[action]")]
         [Route("/")]   //url: "persons"
         public async Task<IActionResult> Index(string searchBy, string? searchString, string sortBy = nameof(PersonResponse.PersonName), SortingOptions sortingOptions = SortingOptions.ASC)
         {
+            //Logoljuk az Index action metódus hívását.
+            this._logger.LogInformation("Index action method called.");
+            this._logger.LogDebug("SearchBy: {searchBy}, SearchString: {searchString}, SortBy: {sortBy}, SortingOptions: {sortingOptions}", searchBy, searchString, sortBy, sortingOptions);
+
             ViewBag.activeSorting = sortingOptions;
             ViewBag.activeSearchKey = searchBy;
             ViewBag.activeSearchValue = searchString;
@@ -44,6 +52,7 @@ namespace CRUDWithXUnitExample.Controllers
 
             ViewBag.searchByOptions = searchByOptions;
             //Lekérjük az adatokat
+            //Mivel a GetFilteredPerson metódus meghívásra kerül, ezért a logolás is ott történik, így itt nem kell külön logolni.
             List<PersonResponse>? temp_persons = await this._personService.GetFilteredPerson(searchBy, searchString);
             //Sorbarendezzük az adatokat.
             temp_persons = await this._personService.GetSortedPersons(temp_persons, sortBy, sortingOptions);

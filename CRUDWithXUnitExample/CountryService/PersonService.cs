@@ -3,6 +3,7 @@ using CsvHelper;
 using CsvHelper.Configuration;
 using Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using OfficeOpenXml;
 using RepositoryContracts;
 using ServiceContract;
@@ -26,11 +27,14 @@ namespace Services
         //private readonly List<Person>? _persons;
         private readonly ICountryService _countryService;
         private readonly IPersonsRepository _personsRepository;
+        //Itt is be kell injektálni az ILogger-t, hogy a PersonService osztályban is tudjunk logolni.
+        private readonly ILogger<PersonService> _logger;
 
-        public PersonService(ICountryService countryService, IPersonsRepository personsRepository)
+        public PersonService(ICountryService countryService, IPersonsRepository personsRepository, ILogger<PersonService> _logger)
         {
             this._countryService = countryService;
             this._personsRepository = personsRepository;
+            this._logger = _logger;
         }
 
         //public PersonService(bool initialization = true)
@@ -108,6 +112,7 @@ namespace Services
 
         public async Task<List<PersonResponse>?> GetAllPersons()
         {
+            this._logger.LogInformation("GetAllPersons called.");
             List<PersonResponse>? persons = new List<PersonResponse>();
             //A foreach-ben a ToList() furán néz ki de kötelező, különben DataReader errort kapunk az EF Core miatt, mivel ToList() nélkül minden egyes Person objektumnál újabb kapcsolatot próbál nyitni a db-vel és hibába fut, mert egyszerre csak egy kapcsolat ajánlott (a multikapcsolatot is be lehet állítani, de vannak hátrányai). ToList() esetén végig egy kapcsolat lesz, mert előtte kiolvassa minden és a listát adja át a foreach-nek.
 
@@ -145,6 +150,9 @@ namespace Services
 
         public async Task<List<PersonResponse>> GetFilteredPerson(string searchBy, string? searchString)
         {
+            this._logger.LogInformation("GetFilteredPerson called.");
+            this._logger.LogDebug("SearchBy: {searchBy}, SearchString: {searchString}", searchBy, searchString);
+            //Mivel a GetAllPersons() metódusban is logolunk ezért itt nem kell külön logolni.
             List<PersonResponse>? persons_from_GetAll = await GetAllPersons();
             List<PersonResponse>? filtered_persons = new List<PersonResponse>();
 
