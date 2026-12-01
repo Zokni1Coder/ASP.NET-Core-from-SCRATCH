@@ -1,4 +1,5 @@
-﻿using Azure.Identity;
+﻿using Azure;
+using Azure.Identity;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Entities;
@@ -19,6 +20,8 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using SerilogTimings;
+using Operation = SerilogTimings.Operation;
 
 namespace Services
 {
@@ -138,7 +141,7 @@ namespace Services
 
             //Person? person = this._personsDbContext.Persons.FirstOrDefault(p => p.PersonID == id);
             //Person? person = await  this._personsRepository.Persons.Include("Country").FirstOrDefaultAsync(person => person.PersonID == id);
-            Person? person = await this._personsRepository.GetPersonById(id.Value); 
+            Person? person = await this._personsRepository.GetPersonById(id.Value);
 
             if (person == null)
             {
@@ -147,7 +150,6 @@ namespace Services
 
             return person.ToPersonResponse();
         }
-
         public async Task<List<PersonResponse>> GetFilteredPerson(string searchBy, string? searchString)
         {
             this._logger.LogInformation("GetFilteredPerson called.");
@@ -156,32 +158,36 @@ namespace Services
             List<PersonResponse>? persons_from_GetAll = await GetAllPersons();
             List<PersonResponse>? filtered_persons = new List<PersonResponse>();
 
-            if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString))
-                return persons_from_GetAll;
-
-            switch (searchBy)
+            //Ebbe a using blockba kell a teljes filterezési folyamatot tenni, hogy megmérjük.
+            using (Operation.Time("Time for Filtered Persons"))
             {
-                case nameof(PersonResponse.PersonName):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.PersonName.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.Email):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.DateOfBirth):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.DateOfBirth.Value.ToString("dd MMMM yyyy").Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.Gender):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.Gender.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.CountryId):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.CountryId.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.Address):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.Address.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                default:
-                    break;
-            }
+                if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString))
+                    return persons_from_GetAll;
+
+                switch (searchBy)
+                {
+                    case nameof(PersonResponse.PersonName):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.PersonName.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.Email):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.DateOfBirth):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.DateOfBirth.Value.ToString("dd MMMM yyyy").Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.Gender):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.Gender.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.CountryId):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.CountryId.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.Address):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.Address.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    default:
+                        break;
+                }
+            } //itt az időmérő blokkuk vége.
             return filtered_persons;
         }
 
@@ -245,7 +251,7 @@ namespace Services
             //Módosítás esetén nem minden propertyt fog újra frissíteni. Minden propertynek van egy attribútuma ami jelzi ha módosítva lett. Csak azokat fogja módosítani a SaveChanges(), ahol ez az attribútum a "modified" állapotban van.
             //this._personsDbContext.SaveChanges();
 
-            return targetPerson.ToPersonResponse();   
+            return targetPerson.ToPersonResponse();
         }
 
         public async Task<bool> DeletePerson(Guid? personId)
@@ -254,7 +260,7 @@ namespace Services
             //Person? temp = (await this._personsRepository.GetPersonById(personId.Value));
 
             //if (temp == null)
-                //return false;
+            //return false;
 
             //this._personsRepository.Persons?.Remove(temp);
             //await this._personsRepository.SaveChangesAsync(); 
@@ -315,7 +321,7 @@ namespace Services
             //Regisztrálni kell EPPlus-ra és a neved írd ide. A linket megtalálod a Linkek.txt-ben. Nekem valamiért az appsettings-ben nem működik.
             ExcelPackage.License.SetNonCommercialPersonal("Erik Kovacs");
             using (ExcelPackage excelPackage = new ExcelPackage())
-            {                
+            {
                 //Létrehozzuk a WorkSheet-et.
                 ExcelWorksheet worksheet = excelPackage.Workbook.Worksheets.Add("Persons");
 
@@ -336,15 +342,15 @@ namespace Services
                     if (person.DateOfBirth.HasValue)
                     {
                         worksheet.Cells[row, 3].Value = person.DateOfBirth.Value.ToString("yyyy-MM-dd");
-                    }                    
+                    }
                     worksheet.Cells[row, 4].Value = person.Address;
                     worksheet.Cells[row, 5].Value = person.Country;
                     row++;
                 }
                 //Autómatikus méretet vesz fel a cella.
-                worksheet.Cells[$"A1:E{row-1}"].AutoFitColumns();
+                worksheet.Cells[$"A1:E{row - 1}"].AutoFitColumns();
                 //Belementjük a stream-be.
-                await excelPackage.SaveAsAsync(memoryStream);               
+                await excelPackage.SaveAsAsync(memoryStream);
             }
 
             memoryStream.Position = 0;
