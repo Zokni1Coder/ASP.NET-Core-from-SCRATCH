@@ -70,6 +70,8 @@ app.UseRotativa();
 app.UseStaticFiles();
 app.MapControllers();
 
+app.UseSerilogRequestLogging();
+
 //Be kell tenni a hívási láncba (pipelineba) és ezzel fogjuk aktiválni
 //a service funkcióját.
 //app.UseHttpLogging();

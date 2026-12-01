@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.EntityFrameworkCore.Scaffolding.Metadata;
 using Rotativa.AspNetCore;
+using Serilog;
 using ServiceContract;
 using ServiceContract.DTOs;
 using ServiceContract.Enums;
@@ -17,13 +18,15 @@ namespace CRUDWithXUnitExample.Controllers
         private readonly ICountryService _countryService;
         private readonly IPersonService _personService;
         private readonly ILogger<PersonsController> _logger;
+        private readonly IDiagnosticContext _diagnosticContext;
 
         //Add hozzá az ILogger-t a konstruktorhoz, és állítsd be a _logger mezőt.
-        public PersonsController(ICountryService countryService, IPersonService personService, ILogger<PersonsController> _logger)
+        public PersonsController(ICountryService countryService, IPersonService personService, ILogger<PersonsController> _logger, IDiagnosticContext _diagnosticContext)
         {
             this._countryService = countryService;
             this._personService = personService;
             this._logger = _logger;
+            this._diagnosticContext = _diagnosticContext;
         }
         //[Route("index")] //url: "persons/index"
         [HttpGet("[action]")]
@@ -55,7 +58,9 @@ namespace CRUDWithXUnitExample.Controllers
             //Mivel a GetFilteredPerson metódus meghívásra kerül, ezért a logolás is ott történik, így itt nem kell külön logolni.
             List<PersonResponse>? temp_persons = await this._personService.GetFilteredPerson(searchBy, searchString);
             //Sorbarendezzük az adatokat.
-            temp_persons = await this._personService.GetSortedPersons(temp_persons, sortBy, sortingOptions);
+            temp_persons = await this._personService.GetSortedPersons(temp_persons, sortBy, sortingOptions);      
+
+            this._diagnosticContext.Set("Persons", temp_persons);
 
             return View(temp_persons);
         }
@@ -190,10 +195,10 @@ namespace CRUDWithXUnitExample.Controllers
         [HttpGet("[action]")]
         public async Task<IActionResult> PersonsToExcel()
         {
-           MemoryStream memoryStream = await this._personService.GetPersonsToExcel();
-           
-           //A második attribútum mindig  MIME típusa a fájl kiterejesztésnek.
-           return File(memoryStream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Persons.xlsx");
+            MemoryStream memoryStream = await this._personService.GetPersonsToExcel();
+
+            //A második attribútum mindig  MIME típusa a fájl kiterejesztésnek.
+            return File(memoryStream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Persons.xlsx");
         }
     }
 }
