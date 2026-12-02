@@ -1,5 +1,7 @@
-﻿using Entities;
+﻿using CRUDWithXUnitExample.Filters.ActionFilters;
+using Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.EntityFrameworkCore.Scaffolding.Metadata;
@@ -31,6 +33,7 @@ namespace CRUDWithXUnitExample.Controllers
         //[Route("index")] //url: "persons/index"
         [HttpGet("[action]")]
         [Route("/")]   //url: "persons"
+        [TypeFilter(typeof(PersonsListActionFilter))]
         public async Task<IActionResult> Index(string searchBy, string? searchString, string sortBy = nameof(PersonResponse.PersonName), SortingOptions sortingOptions = SortingOptions.ASC)
         {
             //Logoljuk az Index action metódus hívását.
