@@ -1,9 +1,12 @@
-﻿using Azure.Identity;
+﻿using Azure;
+using Azure.Identity;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using OfficeOpenXml;
+using RepositoryContracts;
 using ServiceContract;
 using ServiceContract.DTOs;
 using ServiceContract.Enums;
@@ -17,6 +20,8 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using SerilogTimings;
+using Operation = SerilogTimings.Operation;
 
 namespace Services
 {
@@ -24,12 +29,15 @@ namespace Services
     {
         //private readonly List<Person>? _persons;
         private readonly ICountryService _countryService;
-        private readonly PersonsDbContext _personsDbContext;
+        private readonly IPersonsRepository _personsRepository;
+        //Itt is be kell injektálni az ILogger-t, hogy a PersonService osztályban is tudjunk logolni.
+        private readonly ILogger<PersonService> _logger;
 
-        public PersonService(ICountryService countryService, PersonsDbContext personsDbContext)
+        public PersonService(ICountryService countryService, IPersonsRepository personsRepository, ILogger<PersonService> _logger)
         {
             this._countryService = countryService;
-            this._personsDbContext = personsDbContext;
+            this._personsRepository = personsRepository;
+            this._logger = _logger;
         }
 
         //public PersonService(bool initialization = true)
@@ -99,13 +107,15 @@ namespace Services
             /*this._personsDbContext.Add(tempPerson);
            this._personsDbContext.SaveChanges();*/
             //A fenti ugyanazt teszi csak stored procedure nélkül.
-            await this._personsDbContext.InsertPerson(tempPerson);
+            //await this._personsRepository.InsertPerson(tempPerson);
+            await this._personsRepository.AddPerson(tempPerson);
 
             return tempPerson.ToPersonResponse();
         }
 
         public async Task<List<PersonResponse>?> GetAllPersons()
         {
+            this._logger.LogInformation("GetAllPersons called.");
             List<PersonResponse>? persons = new List<PersonResponse>();
             //A foreach-ben a ToList() furán néz ki de kötelező, különben DataReader errort kapunk az EF Core miatt, mivel ToList() nélkül minden egyes Person objektumnál újabb kapcsolatot próbál nyitni a db-vel és hibába fut, mert egyszerre csak egy kapcsolat ajánlott (a multikapcsolatot is be lehet állítani, de vannak hátrányai). ToList() esetén végig egy kapcsolat lesz, mert előtte kiolvassa minden és a listát adja át a foreach-nek.
 
@@ -117,7 +127,9 @@ namespace Services
 
             //var tempPersons = await  this._personsDbContext.Persons.Include("Country").ToListAsync();
 
-            persons = await this._personsDbContext.Persons.Include("Country").Select(person => person.ToPersonResponse()).ToListAsync();
+            //persons = await this._personsRepository.Persons.Include("Country").Select(person => person.ToPersonResponse()).ToListAsync();
+
+            persons = (await this._personsRepository.GetAllPersons()).Select(person => person.ToPersonResponse()).ToList();
             return persons;
         }
         public async Task<PersonResponse?> GetPersonById(Guid? id)
@@ -128,7 +140,8 @@ namespace Services
             }
 
             //Person? person = this._personsDbContext.Persons.FirstOrDefault(p => p.PersonID == id);
-            Person? person = await  this._personsDbContext.Persons.Include("Country").FirstOrDefaultAsync(person => person.PersonID == id);
+            //Person? person = await  this._personsRepository.Persons.Include("Country").FirstOrDefaultAsync(person => person.PersonID == id);
+            Person? person = await this._personsRepository.GetPersonById(id.Value);
 
             if (person == null)
             {
@@ -137,38 +150,44 @@ namespace Services
 
             return person.ToPersonResponse();
         }
-
         public async Task<List<PersonResponse>> GetFilteredPerson(string searchBy, string? searchString)
         {
+            this._logger.LogInformation("GetFilteredPerson called.");
+            this._logger.LogDebug("SearchBy: {searchBy}, SearchString: {searchString}", searchBy, searchString);
+            //Mivel a GetAllPersons() metódusban is logolunk ezért itt nem kell külön logolni.
             List<PersonResponse>? persons_from_GetAll = await GetAllPersons();
             List<PersonResponse>? filtered_persons = new List<PersonResponse>();
 
-            if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString))
-                return persons_from_GetAll;
-
-            switch (searchBy)
+            //Ebbe a using blockba kell a teljes filterezési folyamatot tenni, hogy megmérjük.
+            using (Operation.Time("Time for Filtered Persons"))
             {
-                case nameof(PersonResponse.PersonName):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.PersonName.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.Email):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.DateOfBirth):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.DateOfBirth.Value.ToString("dd MMMM yyyy").Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.Gender):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.Gender.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.CountryId):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.CountryId.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                case nameof(PersonResponse.Address):
-                    filtered_persons = persons_from_GetAll?.Where(person => person.Address.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                    break;
-                default:
-                    break;
-            }
+                if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString))
+                    return persons_from_GetAll;
+
+                switch (searchBy)
+                {
+                    case nameof(PersonResponse.PersonName):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.PersonName.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.Email):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.DateOfBirth):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.DateOfBirth.Value.ToString("dd MMMM yyyy").Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.Gender):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.Gender.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.CountryId):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.CountryId.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    case nameof(PersonResponse.Address):
+                        filtered_persons = persons_from_GetAll?.Where(person => person.Address.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                        break;
+                    default:
+                        break;
+                }
+            } //itt az időmérő blokkuk vége.
             return filtered_persons;
         }
 
@@ -212,12 +231,14 @@ namespace Services
             //Person? targetPerson = this._personsDbContext.Persons.FirstOrDefault(person => person.PersonID == requestPerson.PersonId);
 
             //Itt most használjuk a stored procedure-t is.
-            int? affectedRows = await this._personsDbContext.UpdatePerson(requestPerson.ToPerson());
+            //int? affectedRows = await this._personsRepository.UpdatePerson(requestPerson.ToPerson());
 
-            Person? targetPerson = requestPerson.ToPerson();
 
-            if (affectedRows == null)
-                return null;
+
+            Person? targetPerson = await this._personsRepository.UpdatePerson(requestPerson.ToPerson());
+
+            if (targetPerson == null)
+                throw new ArgumentException("The given person doesn't exist.");
 
             //targetPerson.Gender = requestPerson?.Gender.ToString();
             //targetPerson.Address = requestPerson?.Address;
@@ -235,14 +256,15 @@ namespace Services
 
         public async Task<bool> DeletePerson(Guid? personId)
         {
-            Person? temp = await
-            this._personsDbContext.Persons.FirstOrDefaultAsync(person => person.PersonID == personId);
-            if (temp == null)
-                return false;
+            //Person? temp = await          this._personsRepository.Persons.FirstOrDefaultAsync(person => person.PersonID == personId);
+            //Person? temp = (await this._personsRepository.GetPersonById(personId.Value));
 
-            this._personsDbContext.Persons?.Remove(temp);
-            await this._personsDbContext.SaveChangesAsync(); 
-            return true;
+            //if (temp == null)
+            //return false;
+
+            //this._personsRepository.Persons?.Remove(temp);
+            //await this._personsRepository.SaveChangesAsync(); 
+            return await this._personsRepository.DeletePerson(personId.Value);
         }
 
         public async Task<MemoryStream> GetPersonsToCSV()
@@ -266,7 +288,8 @@ namespace Services
             csvWriter.WriteField(nameof(PersonResponse.Country));
             csvWriter.NextRecord();
 
-            List<PersonResponse> persons = this._personsDbContext.Persons.Include("Country").Select(persons => persons.ToPersonResponse()).ToList();
+            //List<PersonResponse> persons = this._personsRepository.Persons.Include("Country").Select(persons => persons.ToPersonResponse()).ToList();
+            List<PersonResponse> persons = (await this._personsRepository.GetAllPersons()).Select(person => person.ToPersonResponse()).ToList();
 
             //await csvWriter.WriteRecordsAsync(persons);
 
@@ -298,7 +321,7 @@ namespace Services
             //Regisztrálni kell EPPlus-ra és a neved írd ide. A linket megtalálod a Linkek.txt-ben. Nekem valamiért az appsettings-ben nem működik.
             ExcelPackage.License.SetNonCommercialPersonal("Erik Kovacs");
             using (ExcelPackage excelPackage = new ExcelPackage())
-            {                
+            {
                 //Létrehozzuk a WorkSheet-et.
                 ExcelWorksheet worksheet = excelPackage.Workbook.Worksheets.Add("Persons");
 
@@ -308,7 +331,8 @@ namespace Services
                 worksheet.Cells["D1"].Value = "Address";
                 worksheet.Cells["E1"].Value = "Country";
 
-                List<PersonResponse> persons = await this._personsDbContext.Persons.Include("Country").Select(person => person.ToPersonResponse()).ToListAsync();
+                //List<PersonResponse> persons = await this._personsRepository.Persons.Include("Country").Select(person => person.ToPersonResponse()).ToListAsync();
+                List<PersonResponse> persons = (await this._personsRepository.GetAllPersons()).Select(person => person.ToPersonResponse()).ToList();
 
                 int row = 2;
                 foreach (PersonResponse person in persons)
@@ -318,15 +342,15 @@ namespace Services
                     if (person.DateOfBirth.HasValue)
                     {
                         worksheet.Cells[row, 3].Value = person.DateOfBirth.Value.ToString("yyyy-MM-dd");
-                    }                    
+                    }
                     worksheet.Cells[row, 4].Value = person.Address;
                     worksheet.Cells[row, 5].Value = person.Country;
                     row++;
                 }
                 //Autómatikus méretet vesz fel a cella.
-                worksheet.Cells[$"A1:E{row-1}"].AutoFitColumns();
+                worksheet.Cells[$"A1:E{row - 1}"].AutoFitColumns();
                 //Belementjük a stream-be.
-                await excelPackage.SaveAsAsync(memoryStream);               
+                await excelPackage.SaveAsAsync(memoryStream);
             }
 
             memoryStream.Position = 0;

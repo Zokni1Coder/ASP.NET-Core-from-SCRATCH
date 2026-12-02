@@ -35,5 +35,14 @@ namespace Entities
         //FONTOS: Nem mi keressük és mentjük el az objektumot, hanem az EF Core fogja.
         [ForeignKey("CountryID")]
         public virtual Country? Country { get; set; }
+
+        public override string ToString()
+        {
+            /*
+            Azért kell megírni, mert az IDiagnosticContext, automatikusan 
+            a ToString() metódusát fogja használni. 
+            */
+            return $"Id: {this.PersonID}, Name: {this.PersonName}";
+        }
     }
 }
