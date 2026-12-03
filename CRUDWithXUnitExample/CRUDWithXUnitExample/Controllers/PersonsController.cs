@@ -40,23 +40,23 @@ namespace CRUDWithXUnitExample.Controllers
             this._logger.LogInformation("Index action method called.");
             this._logger.LogDebug("SearchBy: {searchBy}, SearchString: {searchString}, SortBy: {sortBy}, SortingOptions: {sortingOptions}", searchBy, searchString, sortBy, sortingOptions);
 
-            ViewBag.activeSorting = sortingOptions;
-            ViewBag.activeSearchKey = searchBy;
-            ViewBag.activeSearchValue = searchString;
-            ViewBag.activeSortBy = sortBy;
-            List<(string, string)> tableColumnHeaders = new List<(string, string)>() { (nameof(PersonResponse.PersonName), "Person Name"), (nameof(PersonResponse.Email), nameof(PersonResponse.Email)), (nameof(PersonResponse.DateOfBirth), "Date of Birth"), (nameof(PersonResponse.Age), nameof(PersonResponse.Age)), (nameof(PersonResponse.Gender), nameof(PersonResponse.Gender)), (nameof(PersonResponse.Country), nameof(PersonResponse.Country)), (nameof(PersonResponse.Address), nameof(PersonResponse.Address)), (nameof(PersonResponse.ReceiveNewsLetter), "Receive News Letter") };
-            ViewBag.TableColumnHeaders = tableColumnHeaders;
+            //ViewBag.activeSorting = sortingOptions;
+            //ViewBag.activeSearchKey = searchBy;
+            //ViewBag.activeSearchValue = searchString;
+            //ViewBag.activeSortBy = sortBy;
+            //List<(string, string)> tableColumnHeaders = new List<(string, string)>() { (nameof(PersonResponse.PersonName), "Person Name"), (nameof(PersonResponse.Email), nameof(PersonResponse.Email)), (nameof(PersonResponse.DateOfBirth), "Date of Birth"), (nameof(PersonResponse.Age), nameof(PersonResponse.Age)), (nameof(PersonResponse.Gender), nameof(PersonResponse.Gender)), (nameof(PersonResponse.Country), nameof(PersonResponse.Country)), (nameof(PersonResponse.Address), nameof(PersonResponse.Address)), (nameof(PersonResponse.ReceiveNewsLetter), "Receive News Letter") };
+            //ViewBag.TableColumnHeaders = tableColumnHeaders;
             //A keresési opciók, a legördülő menühöz az UI-en.
-            Dictionary<string, string> searchByOptions = new Dictionary<string, string>()
-            {
-                { nameof(PersonResponse.PersonName), "Person Name" },
-                { nameof(PersonResponse.Email), "Email" },
-                { nameof(PersonResponse.Address), "Address" },
-                { nameof(PersonResponse.Country), "Country" },
-                { nameof(PersonResponse.Gender), "Gender" }
-            };
+            //Dictionary<string, string> searchByOptions = new Dictionary<string, string>()
+            //{
+            //    { nameof(PersonResponse.PersonName), "Person Name" },
+            //    { nameof(PersonResponse.Email), "Email" },
+            //    { nameof(PersonResponse.Address), "Address" },
+            //    { nameof(PersonResponse.Country), "Country" },
+            //    { nameof(PersonResponse.Gender), "Gender" }
+            //};
 
-            ViewBag.searchByOptions = searchByOptions;
+            //ViewBag.searchByOptions = searchByOptions;
             //Lekérjük az adatokat
             //Mivel a GetFilteredPerson metódus meghívásra kerül, ezért a logolás is ott történik, így itt nem kell külön logolni.
             List<PersonResponse>? temp_persons = await this._personService.GetFilteredPerson(searchBy, searchString);

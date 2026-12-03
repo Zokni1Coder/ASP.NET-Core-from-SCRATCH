@@ -281,3 +281,107 @@ LEFT JOIN [Countries] AS [c] ON [p].[CountryID] = [c].[CountryID]
 2026-12-02 13:30:34.695 +01:00 [INF] PersonsListActionFilter: Action executing.
 2026-12-02 13:30:36.954 +01:00 [INF] PersonsListActionFilter: searchBy parameter is PersonName123.
 2026-12-02 13:30:38.323 +01:00 [WRN] PersonsListActionFilter: Invalid searchBy parameter. Defaulting to PersonName.
+2026-12-02 13:36:17.724 +01:00 [INF] LogInformation
+2026-12-02 13:36:17.777 +01:00 [WRN] LogWarning
+2026-12-02 13:36:17.780 +01:00 [ERR] LogError
+2026-12-02 13:36:17.781 +01:00 [FTL] LogCritical
+2026-12-02 13:36:18.055 +01:00 [INF] User profile is available. Using 'C:\Users\erikk\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-02 13:36:18.209 +01:00 [INF] Now listening on: http://localhost:5198
+2026-12-02 13:36:18.274 +01:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-02 13:36:18.276 +01:00 [INF] Hosting environment: Development
+2026-12-02 13:36:18.278 +01:00 [INF] Content root path: C:\Users\erikk\source\repos\ASP.NET-Core-from-SCRATCH\CRUDWithXUnitExample\CRUDWithXUnitExample
+2026-12-02 13:36:18.958 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/ - null null
+2026-12-02 13:36:19.102 +01:00 [INF] Executing endpoint 'CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample)'
+2026-12-02 13:36:19.174 +01:00 [INF] Route matched with {action = "Index", controller = "Persons"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Index(System.String, System.String, System.String, ServiceContract.Enums.SortingOptions) on controller CRUDWithXUnitExample.Controllers.PersonsController (CRUDWithXUnitExample).
+2026-12-02 13:36:19.361 +01:00 [INF] PersonsListActionFilter: Action executing.
+2026-12-02 13:36:19.375 +01:00 [INF] Index action method called.
+2026-12-02 13:36:22.766 +01:00 [INF] GetFilteredPerson called.
+2026-12-02 13:36:22.769 +01:00 [INF] GetAllPersons called.
+2026-12-02 13:36:23.983 +01:00 [INF] Executed DbCommand (22ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [p].[PersonID], [p].[Address], [p].[CountryID], [p].[DateOfBirth], [p].[Email], [p].[Gender], [p].[PersonName], [p].[ReceiveNewsLetters], [p].[TaxIdentificationNumber], [c].[CountryID], [c].[CountryName]
+FROM [Persons] AS [p]
+LEFT JOIN [Countries] AS [c] ON [p].[CountryID] = [c].[CountryID]
+2026-12-02 13:36:24.088 +01:00 [INF] Time for Filtered Persons completed in 0.4 ms
+2026-12-02 13:36:24.106 +01:00 [INF] PersonsListActionFilter: Action executed.
+2026-12-02 13:36:24.119 +01:00 [INF] Executing ViewResult, running view Index.
+2026-12-02 13:36:24.340 +01:00 [INF] Executed ViewResult - view Index executed in 223.7598ms.
+2026-12-02 13:36:24.345 +01:00 [INF] Executed action CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample) in 5165.4959ms
+2026-12-02 13:36:24.349 +01:00 [INF] Executed endpoint 'CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample)'
+2026-12-02 13:36:24.354 +01:00 [INF] HTTP GET / responded 200 in 5252.7681 ms
+2026-12-02 13:36:24.371 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/ - 200 null text/html; charset=utf-8 5425.5032ms
+2026-12-02 13:36:24.378 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/_framework/aspnetcore-browser-refresh.js - null null
+2026-12-02 13:36:24.387 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/_framework/aspnetcore-browser-refresh.js - 200 16525 application/javascript; charset=utf-8 9.4306ms
+2026-12-02 13:36:24.512 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/_vs/browserLink - null null
+2026-12-02 13:36:24.575 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/_vs/browserLink - 200 null text/javascript; charset=UTF-8 62.9499ms
+2026-12-02 13:36:37.000 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/Persons/Index - null null
+2026-12-02 13:36:37.010 +01:00 [INF] Executing endpoint 'CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample)'
+2026-12-02 13:36:37.018 +01:00 [INF] Route matched with {action = "Index", controller = "Persons"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Index(System.String, System.String, System.String, ServiceContract.Enums.SortingOptions) on controller CRUDWithXUnitExample.Controllers.PersonsController (CRUDWithXUnitExample).
+2026-12-02 13:36:37.023 +01:00 [INF] PersonsListActionFilter: Action executing.
+2026-12-02 13:36:37.025 +01:00 [INF] Index action method called.
+2026-12-02 13:36:37.026 +01:00 [INF] GetFilteredPerson called.
+2026-12-02 13:36:37.028 +01:00 [INF] GetAllPersons called.
+2026-12-02 13:36:37.036 +01:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [p].[PersonID], [p].[Address], [p].[CountryID], [p].[DateOfBirth], [p].[Email], [p].[Gender], [p].[PersonName], [p].[ReceiveNewsLetters], [p].[TaxIdentificationNumber], [c].[CountryID], [c].[CountryName]
+FROM [Persons] AS [p]
+LEFT JOIN [Countries] AS [c] ON [p].[CountryID] = [c].[CountryID]
+2026-12-02 13:36:37.041 +01:00 [INF] Time for Filtered Persons completed in 0.0 ms
+2026-12-02 13:36:37.043 +01:00 [INF] PersonsListActionFilter: Action executed.
+2026-12-02 13:36:37.045 +01:00 [INF] Executing ViewResult, running view Index.
+2026-12-02 13:36:37.059 +01:00 [INF] Executed ViewResult - view Index executed in 14.0992ms.
+2026-12-02 13:36:37.062 +01:00 [INF] Executed action CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample) in 40.4657ms
+2026-12-02 13:36:37.065 +01:00 [INF] Executed endpoint 'CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample)'
+2026-12-02 13:36:37.067 +01:00 [INF] HTTP GET /Persons/Index responded 200 in 56.9301 ms
+2026-12-02 13:36:37.072 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/Persons/Index - 200 null text/html; charset=utf-8 71.1825ms
+2026-12-02 13:36:37.093 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/_vs/browserLink - null null
+2026-12-02 13:36:37.094 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/_framework/aspnetcore-browser-refresh.js - null null
+2026-12-02 13:36:37.104 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/_vs/browserLink - 200 null text/javascript; charset=UTF-8 10.9246ms
+2026-12-02 13:36:37.104 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/_framework/aspnetcore-browser-refresh.js - 200 16525 application/javascript; charset=utf-8 9.3675ms
+2026-12-02 13:36:41.452 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/Persons/Index?searchBy=PersonName&searchString= - null null
+2026-12-02 13:36:41.462 +01:00 [INF] Executing endpoint 'CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample)'
+2026-12-02 13:36:41.464 +01:00 [INF] Route matched with {action = "Index", controller = "Persons"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Index(System.String, System.String, System.String, ServiceContract.Enums.SortingOptions) on controller CRUDWithXUnitExample.Controllers.PersonsController (CRUDWithXUnitExample).
+2026-12-02 13:36:41.476 +01:00 [INF] PersonsListActionFilter: Action executing.
+2026-12-02 13:36:41.478 +01:00 [INF] PersonsListActionFilter: searchBy parameter is PersonName.
+2026-12-02 13:36:41.479 +01:00 [INF] Index action method called.
+2026-12-02 13:36:41.483 +01:00 [INF] GetFilteredPerson called.
+2026-12-02 13:36:41.484 +01:00 [INF] GetAllPersons called.
+2026-12-02 13:36:41.539 +01:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [p].[PersonID], [p].[Address], [p].[CountryID], [p].[DateOfBirth], [p].[Email], [p].[Gender], [p].[PersonName], [p].[ReceiveNewsLetters], [p].[TaxIdentificationNumber], [c].[CountryID], [c].[CountryName]
+FROM [Persons] AS [p]
+LEFT JOIN [Countries] AS [c] ON [p].[CountryID] = [c].[CountryID]
+2026-12-02 13:36:41.544 +01:00 [INF] Time for Filtered Persons completed in 0.0 ms
+2026-12-02 13:36:41.547 +01:00 [INF] PersonsListActionFilter: Action executed.
+2026-12-02 13:36:41.548 +01:00 [INF] Executing ViewResult, running view Index.
+2026-12-02 13:36:41.562 +01:00 [INF] Executed ViewResult - view Index executed in 14.4881ms.
+2026-12-02 13:36:41.565 +01:00 [INF] Executed action CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample) in 98.3499ms
+2026-12-02 13:36:41.568 +01:00 [INF] Executed endpoint 'CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample)'
+2026-12-02 13:36:41.570 +01:00 [INF] HTTP GET /Persons/Index responded 200 in 108.5294 ms
+2026-12-02 13:36:41.574 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/Persons/Index?searchBy=PersonName&searchString= - 200 null text/html; charset=utf-8 121.829ms
+2026-12-02 13:36:41.595 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/_vs/browserLink - null null
+2026-12-02 13:36:41.596 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/_framework/aspnetcore-browser-refresh.js - null null
+2026-12-02 13:36:41.605 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/_vs/browserLink - 200 null text/javascript; charset=UTF-8 10.5935ms
+2026-12-02 13:36:41.606 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/_framework/aspnetcore-browser-refresh.js - 200 16525 application/javascript; charset=utf-8 10.3256ms
+2026-12-02 13:36:48.852 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/Persons/Index?searchBy=123PersonName&searchString= - null null
+2026-12-02 13:36:48.862 +01:00 [INF] Executing endpoint 'CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample)'
+2026-12-02 13:36:48.864 +01:00 [INF] Route matched with {action = "Index", controller = "Persons"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Index(System.String, System.String, System.String, ServiceContract.Enums.SortingOptions) on controller CRUDWithXUnitExample.Controllers.PersonsController (CRUDWithXUnitExample).
+2026-12-02 13:36:48.868 +01:00 [INF] PersonsListActionFilter: Action executing.
+2026-12-02 13:36:48.870 +01:00 [INF] PersonsListActionFilter: searchBy parameter is 123PersonName.
+2026-12-02 13:36:48.872 +01:00 [WRN] PersonsListActionFilter: Invalid searchBy parameter. Defaulting to PersonName.
+2026-12-02 13:36:48.874 +01:00 [INF] Index action method called.
+2026-12-02 13:36:48.876 +01:00 [INF] GetFilteredPerson called.
+2026-12-02 13:36:48.878 +01:00 [INF] GetAllPersons called.
+2026-12-02 13:36:48.881 +01:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [p].[PersonID], [p].[Address], [p].[CountryID], [p].[DateOfBirth], [p].[Email], [p].[Gender], [p].[PersonName], [p].[ReceiveNewsLetters], [p].[TaxIdentificationNumber], [c].[CountryID], [c].[CountryName]
+FROM [Persons] AS [p]
+LEFT JOIN [Countries] AS [c] ON [p].[CountryID] = [c].[CountryID]
+2026-12-02 13:36:48.886 +01:00 [INF] Time for Filtered Persons completed in 0.0 ms
+2026-12-02 13:36:48.888 +01:00 [INF] PersonsListActionFilter: Action executed.
+2026-12-02 13:36:48.890 +01:00 [INF] Executing ViewResult, running view Index.
+2026-12-02 13:36:48.899 +01:00 [INF] Executed ViewResult - view Index executed in 9.0952ms.
+2026-12-02 13:36:48.902 +01:00 [INF] Executed action CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample) in 34.3546ms
+2026-12-02 13:36:48.904 +01:00 [INF] Executed endpoint 'CRUDWithXUnitExample.Controllers.PersonsController.Index (CRUDWithXUnitExample)'
+2026-12-02 13:36:48.907 +01:00 [INF] HTTP GET /Persons/Index responded 200 in 45.3154 ms
+2026-12-02 13:36:48.912 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/Persons/Index?searchBy=123PersonName&searchString= - 200 null text/html; charset=utf-8 59.9468ms
+2026-12-02 13:36:48.932 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/_vs/browserLink - null null
+2026-12-02 13:36:48.934 +01:00 [INF] Request starting HTTP/1.1 GET http://localhost:5198/_framework/aspnetcore-browser-refresh.js - null null
+2026-12-02 13:36:48.945 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/_framework/aspnetcore-browser-refresh.js - 200 16525 application/javascript; charset=utf-8 10.6787ms
+2026-12-02 13:36:48.956 +01:00 [INF] Request finished HTTP/1.1 GET http://localhost:5198/_vs/browserLink - 200 null text/javascript; charset=UTF-8 24.4349ms
