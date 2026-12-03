@@ -34,6 +34,8 @@ namespace CRUDWithXUnitExample.Controllers
         [HttpGet("[action]")]
         [Route("/")]   //url: "persons"
         [TypeFilter(typeof(PersonsListActionFilter))]
+        //Megadjuk a filternek a kulcsot és az értéket, amit hozzáadunk a Response header-hez. A paramétereket az Arguments objektummal adjuk át.
+        [TypeFilter(typeof(ResponseActionFilter), Arguments = new object[] { "X-Key", "X-Value" })]
         public async Task<IActionResult> Index(string searchBy, string? searchString, string sortBy = nameof(PersonResponse.PersonName), SortingOptions sortingOptions = SortingOptions.ASC)
         {
             //Logoljuk az Index action metódus hívását.
