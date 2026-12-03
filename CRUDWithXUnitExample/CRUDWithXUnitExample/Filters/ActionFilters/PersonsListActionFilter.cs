@@ -17,7 +17,7 @@ namespace CRUDWithXUnitExample.Filters.ActionFilters
         public void OnActionExecuted(ActionExecutedContext context)
         {
             // Action metódus futása után végrehajtandó logika
-            this._logger.LogInformation("PersonsListActionFilter: Action executed.");
+            this._logger.LogInformation("{ActionFilter}: {Action} executed.", nameof(PersonsListActionFilter), nameof(OnActionExecuted));
 
             //Ezzel el tudjuk érni a Controllert, azaz a ViewData/ViwBag "tárolót" is.
             PersonsController personsController = (PersonsController)context.Controller;
@@ -67,7 +67,7 @@ namespace CRUDWithXUnitExample.Filters.ActionFilters
             context.HttpContext.Items["Arguments"] = context.ActionArguments;
 
             // Action metódus futása előtt végrehajtandó logika
-            this._logger.LogInformation("PersonsListActionFilter: Action executing.");
+            this._logger.LogInformation("{ActionFilter}: {Action} executing.", nameof(PersonsListActionFilter), nameof(OnActionExecuting));
 
             // Ellenőrizzük, hogy a searchBy paraméter létezik-e az ActionArguments-ben. Ha nem létezik, akkor alapértelmezett értéket adunk neki.
             if (context.ActionArguments.ContainsKey("searchBy"))

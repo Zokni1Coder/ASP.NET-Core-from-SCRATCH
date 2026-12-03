@@ -38,6 +38,7 @@ namespace CRUDWithXUnitExample.Controllers
         {
             //Logoljuk az Index action metódus hívását.
             this._logger.LogInformation("Index action method called.");
+
             this._logger.LogDebug("SearchBy: {searchBy}, SearchString: {searchString}, SortBy: {sortBy}, SortingOptions: {sortingOptions}", searchBy, searchString, sortBy, sortingOptions);
 
             //ViewBag.activeSorting = sortingOptions;
